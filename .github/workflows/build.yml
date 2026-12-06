@@ -28,5 +28,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rbd-jar
+          name: return by death(febric)-jar
           path: PLASMA_RBD_Merged/main/build/libs/*.jar
