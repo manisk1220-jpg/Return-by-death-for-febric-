@@ -20,7 +20,12 @@ jobs:
           gradle-version: 9.2.1
 
       - name: Unzip project
-        run: unzip -q PLASMA_RBD_Merged_v0_6_0.zip
+        run: unzip -q *.zip
+
+      - name: Add custom death music (optional, upload rbd_death.ogg to repo root)
+        run: |
+          mkdir -p PLASMA_RBD_Merged/main/src/main/resources/assets/plasma_rbd/sounds
+          if [ -f rbd_death.ogg ]; then cp rbd_death.ogg PLASMA_RBD_Merged/main/src/main/resources/assets/plasma_rbd/sounds/rbd_death.ogg; fi
 
       - name: Build
         run: gradle build --no-daemon
@@ -28,5 +33,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: return by death(febric)-jar
+          name: rbd 1.21.11FE-jar
           path: PLASMA_RBD_Merged/main/build/libs/*.jar
