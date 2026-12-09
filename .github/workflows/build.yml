@@ -24,8 +24,12 @@ jobs:
 
       - name: Add custom death music (optional, upload rbd_death.ogg to repo root)
         run: |
-          mkdir -p PLASMA_RBD_Merged/main/src/main/resources/assets/plasma_rbd/sounds
-          if [ -f rbd_death.ogg ]; then cp rbd_death.ogg PLASMA_RBD_Merged/main/src/main/resources/assets/plasma_rbd/sounds/rbd_death.ogg; fi
+          if [ -f rbd_death.ogg ]; then
+            D=PLASMA_RBD_Merged/main/src/main/resources/assets/plasma_rbd
+            mkdir -p $D/sounds
+            cp rbd_death.ogg $D/sounds/rbd_death.ogg
+            printf '{\n  "rbd.death": { "sounds": ["plasma_rbd:rbd_death"] }\n}\n' > $D/sounds.json
+          fi
 
       - name: Build
         run: gradle build --no-daemon
@@ -33,5 +37,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rbd 1.21.11FE-jar
+          name: rbd-jar
           path: PLASMA_RBD_Merged/main/build/libs/*.jar
