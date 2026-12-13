@@ -1,8 +1,11 @@
-name: Build mod
+name: PLASMA PRIVATE build
 
 on:
   push:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -19,23 +22,29 @@ jobs:
         with:
           gradle-version: 9.2.1
 
-      - name: Unzip project
-        run: unzip -q *.zip
-
-      - name: Add custom death music (optional, upload rbd_death.ogg to repo root)
+      - name: Unzip project (uses the first .zip in the repo)
         run: |
-          if [ -f rbd_death.ogg ]; then
-            D=PLASMA_RBD_Merged/main/src/main/resources/assets/plasma_rbd
-            mkdir -p $D/sounds
-            cp rbd_death.ogg $D/sounds/rbd_death.ogg
-            printf '{\n  "rbd.death": { "sounds": ["plasma_rbd:rbd_death"] }\n}\n' > $D/sounds.json
-          fi
+          ZIP="$(ls *.zip | head -n 1)"
+          echo "Using $ZIP"
+          unzip -q "$ZIP" -d project
+
+      - name: Find project folder
+        id: proj
+        run: |
+          DIR="$(dirname "$(find project -name gradle.properties | head -n 1)")"
+          echo "Project folder: $DIR"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: gradle build --no-daemon
-        working-directory: PLASMA_RBD_Merged/main
+        working-directory: ${{ steps.proj.outputs.dir }}
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
         with:
-          name: rbd-jar
-          path: PLASMA_RBD_Merged/main/build/libs/*.jar
+          name: plasma-rbd-jar
+          retention-days: 14
+          path: |
+            ${{ steps.proj.outputs.dir }}/build/libs/*.jar
+            !${{ steps.proj.outputs.dir }}/build/libs/*-sources.jar
+            
